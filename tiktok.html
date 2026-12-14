@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fabbrica Video – collegamento TikTok</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1d2530;background:#fafaf7}h1{font-size:28px;margin-bottom:4px}a{color:#1f5fbf}nav{margin:18px 0 30px;font-size:15px}nav a{margin-right:16px}code,textarea{font-family:ui-monospace,Menlo,Consolas,monospace}textarea{width:100%;box-sizing:border-box;padding:10px;font-size:14px;border:1px solid #c9ced6;border-radius:8px;background:#fff}button{margin-top:10px;padding:10px 18px;font-size:15px;border:0;border-radius:8px;background:#1d2530;color:#fff;cursor:pointer}.box{background:#fff;border:1px solid #e1e4e8;border-radius:12px;padding:18px 20px;margin:18px 0}.err{color:#a3271f}footer{margin-top:40px;font-size:13px;color:#5b6573}</style></head><body>
+<h1>Fabbrica Video</h1>
+<nav><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="termini.html">Termini</a></nav>
+<h2>Collegamento dell'account TikTok</h2>
+<div id="ok" class="box" hidden>
+<p>Autorizzazione ricevuta. Copia questo comando e incollalo nel terminale entro qualche minuto (il codice scade presto e vale una sola volta):</p>
+<textarea id="cmd" rows="4" readonly></textarea>
+<button id="copy" type="button">Copia comando</button>
+<p style="font-size:14px;color:#5b6573">Solo il codice: <code id="code"></code></p>
+</div>
+<div id="ko" class="box err" hidden></div>
+<div id="none" class="box">Questa pagina riceve il codice di autorizzazione di TikTok per gli strumenti personali di pubblicazione dei canali Cartoni Curiosi e Storia e Natura. Aprila tramite il link di autorizzazione.</div>
+<footer>Il codice resta solo in questa pagina del tuo browser: non viene inviato né salvato altrove.</footer>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = q.get("code"), err = q.get("error"), state = q.get("state") || "";
+  var ch = /bambini|cartoni/i.test(state) ? "bambini" : (/storia/i.test(state) ? "storia" : "CANALE");
+  if (err) {
+    document.getElementById("none").hidden = true;
+    var ko = document.getElementById("ko"); ko.hidden = false;
+    ko.textContent = "TikTok ha restituito un errore: " + err + " " + (q.get("error_description") || "");
+    return;
+  }
+  if (!code) return;
+  document.getElementById("none").hidden = true;
+  document.getElementById("ok").hidden = false;
+  document.getElementById("code").textContent = code;
+  var cmd = "podman exec n8n fpython /scripts/pipeline_controller.py tiktok-autorizza --channel " + ch + " --codice '" + code.replace(/'/g, "") + "'";
+  var t = document.getElementById("cmd"); t.value = cmd;
+  document.getElementById("copy").onclick = function () {
+    t.select();
+    if (navigator.clipboard) { navigator.clipboard.writeText(cmd); } else { document.execCommand("copy"); }
+    this.textContent = "Copiato!";
+  };
+})();
+</script>
+</body></html>
